@@ -192,6 +192,17 @@ uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_
 }
 
 
+// Split master: the left half (the one on USB) is always master. This replaces
+// QMK's default for RP2040, which waits up to 2s for USB traffic and otherwise
+// becomes slave; a slow cold boot could leave no master and a dead keyboard.
+// Handedness comes from EE_HANDS (see config.h), so this works before USB is up.
+bool is_keyboard_left_impl(void);
+
+bool is_keyboard_master_impl(void) {
+    return is_keyboard_left_impl();
+}
+
+
 layer_state_t layer_state_set_user(layer_state_t state) {
     return update_tri_layer_state(state, _LOWER, _RAISE, _ADJUST);
 }

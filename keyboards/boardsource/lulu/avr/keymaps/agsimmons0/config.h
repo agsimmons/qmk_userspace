@@ -29,11 +29,11 @@
 #define FLOW_TAP_TERM 150
 
 // ----- Split ----------------------------------------------------------------
-// RP2040 (blok) halves pick master by waiting for USB traffic (SPLIT_USB_DETECT).
-// On a cold boot the host can take longer than SPLIT_USB_TIMEOUT to enumerate,
-// leaving both halves as slave and the keyboard dead. The watchdog reboots a
-// slave that hears nothing from a master, so it re-runs detection.
-#define SPLIT_WATCHDOG_ENABLE
+// Each half stores its side in EEPROM (flash once with -bl uf2-split-left /
+// uf2-split-right). keymap.c uses this to make the left half always master,
+// instead of RP2040's USB-traffic detection (SPLIT_USB_DETECT), which on a cold
+// boot can time out before the host enumerates and leave the keyboard dead.
+#define EE_HANDS
 
 // ----- OLED Display ---------------------------------------------------------
 #define SPLIT_OLED_ENABLE
