@@ -196,10 +196,19 @@ uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_
 // QMK's default for RP2040, which waits up to 2s for USB traffic and otherwise
 // becomes slave; a slow cold boot could leave no master and a dead keyboard.
 // Handedness comes from EE_HANDS (see config.h), so this works before USB is up.
+// The slave must shut its USB driver down, as QMK's default does: USB is
+// already started at this point, and RP2040 always reports VBUS present, so a
+// slave left running sees an idle bus, enters USB suspend and stalls its main
+// loop (no matrix scanning, RGB off via RGB_MATRIX_SLEEP).
 bool is_keyboard_left_impl(void);
+void usb_disconnect(void);
 
 bool is_keyboard_master_impl(void) {
-    return is_keyboard_left_impl();
+    bool is_master = is_keyboard_left_impl();
+    if (!is_master) {
+        usb_disconnect();
+    }
+    return is_master;
 }
 
 
